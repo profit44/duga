@@ -121,7 +121,7 @@ async function lateFlow(host, friend) {
 // Launched room whose resolver never resolves: after market end + grace, anyone voids and stakers get stakes back.
 async function voidFlow(host, friend) {
   const H = (await clientFor(host)).client, F = (await clientFor(friend)).client;
-  const { betVaultPda } = await H.send.createBetVault({ name: "Duga: void room", commitDurationSecs: 60, marketDurationSecs: 420, minTotal: 10, voidGraceSecs: 60 });
+  const { betVaultPda } = await H.send.createBetVault({ name: "Duga: void room", commitDurationSecs: 60, marketDurationSecs: 420, minTotal: 10, voidGraceSecs: 300 });
   const vault = new PublicKey(betVaultPda);
   await H.send.betCommit(vault, "yes", 7);
   await F.send.betCommit(vault, "no", 5);
