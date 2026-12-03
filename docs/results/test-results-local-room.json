@@ -1,0 +1,56 @@
+{
+  "at": "2026-12-03T15:17:37.030Z",
+  "rpc": "http://127.0.0.1:8899",
+  "results": [
+    [
+      "PASS",
+      "local funding (airdrop + mint mUSDC)",
+      ""
+    ],
+    [
+      "PASS",
+      "createBetVault (room)",
+      "H8nWZUreMNWewA72tjcGyqS3s2PRL9xD3zKA3cQmxKKs cost 0.00715988 SOL"
+    ],
+    [
+      "PASS",
+      "betCommit x3 (YES 10, NO 6, YES 4)",
+      "pot 20"
+    ],
+    [
+      "PASS",
+      "refundBet on one-sided room",
+      "+12"
+    ],
+    [
+      "PASS",
+      "launchBetVault",
+      "market FQaRnpQXDXttf2wbk1u6hCoVWK3267CoD1XSHCsFTRyC cost 0.04107292 SOL"
+    ],
+    [
+      "PASS",
+      "trade the launched room market (outsider buys NO)",
+      "price YES now 0.558"
+    ],
+    [
+      "PASS",
+      "resolveBetVault YES (host)",
+      ""
+    ],
+    [
+      "PASS",
+      "settleBetVault (permissionless, by a friend)",
+      "payoutPool 21.979999"
+    ],
+    [
+      "PASS",
+      "claimBet winners",
+      "host(10 YES) +15.699999, friend2(4 YES) +6.28"
+    ],
+    [
+      "PASS",
+      "loser (NO side) receives nothing on claim",
+      "tx succeeded, delta 0"
+    ]
+  ]
+}

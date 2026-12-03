@@ -1,0 +1,41 @@
+{
+  "at": "2026-12-03T14:56:20.086Z",
+  "rpc": "http://127.0.0.1:8899",
+  "results": [
+    [
+      "PASS",
+      "local funding (airdrop + mint mUSDC)",
+      ""
+    ],
+    [
+      "PASS",
+      "createMarket",
+      "2G62z9NCuuT3EJSL1TcMEmUQgv7vW4vcUp9kxDj9aSUe"
+    ],
+    [
+      "PASS",
+      "buy YES 5 mUSDC (quoteSwap+minOutput)",
+      "yes=9.651584 price 0.500→0.515 quoted=9.651583"
+    ],
+    [
+      "PASS",
+      "buy NO 3 mUSDC",
+      "no=6.007253"
+    ],
+    [
+      "PASS",
+      "sell half YES",
+      "received 2.373897 mUSDC (quoted 2.373896)"
+    ],
+    [
+      "PASS",
+      "resolveMarket YES (authority)",
+      ""
+    ],
+    [
+      "PASS",
+      "claimWinnings",
+      "+4.825792 mUSDC = 1 per winning YES"
+    ]
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-03T15:13:39.365Z",
+  "results": [
+    [
+      "PASS",
+      "create room via UI (2 min betting, 30 min market)",
+      "http://localhost:3418/room/HpXsGU5qVs7YSbhTKzuuHUPHKvWXH2ZeYvbWuuuzXeBG"
+    ],
+    [
+      "PASS",
+      "host stakes YES 10 via UI",
+      ""
+    ],
+    [
+      "PASS",
+      "friend opens shared link and stakes NO 5",
+      "pot 15 mUSDC, my stake 0 YA · 5 TIDAK"
+    ],
+    [
+      "PASS",
+      "host launches room into a pm-AMM market via UI",
+      ""
+    ],
+    [
+      "PASS",
+      "friend trades the launched room market via UI",
+      ""
+    ]
+  ]
+}

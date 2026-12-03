@@ -1,6 +1,6 @@
 # Testing Duga
 
-Everything here was actually run. Raw result files are in [`docs/test-results/`](./docs/test-results).
+Everything here was actually run. Raw result files are in [`docs/results/`](./docs/results).
 Times are WIB (UTC+7), 3 Dec 2026.
 
 ## Where tests ran, and why

@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-03T15:10:55.996Z",
+  "rpc": "http://127.0.0.1:8899",
+  "results": [
+    [
+      "PASS",
+      "local funding (airdrop + mint mUSDC)",
+      ""
+    ],
+    [
+      "PASS",
+      "late launch rejected (InvalidDuration when < 300s remain)",
+      "InvalidDuration"
+    ],
+    [
+      "PASS",
+      "refundBet on unlaunched late room",
+      "+6"
+    ],
+    [
+      "PASS",
+      "refundBet host on late room",
+      "+6"
+    ]
+  ]
+}

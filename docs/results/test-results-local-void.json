@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-03T15:24:16.759Z",
+  "rpc": "http://127.0.0.1:8899",
+  "results": [
+    [
+      "PASS",
+      "local funding (airdrop + mint mUSDC)",
+      ""
+    ],
+    [
+      "PASS",
+      "void flow: room launched",
+      ""
+    ],
+    [
+      "PASS",
+      "voidBetVault after grace (launched, unresolved) by a friend",
+      ""
+    ],
+    [
+      "PASS",
+      "claimBet after void returns stakes",
+      "host +6.999999 (staked 7), friend +5 (staked 5)"
+    ]
+  ]
+}
