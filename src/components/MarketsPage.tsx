@@ -1,10 +1,8 @@
 "use client";
 import { useMemo, useState } from "react";
-import { PublicKey } from "@solana/web3.js";
-import { SEED_MARKETS } from "@/data/seed";
 import { useI18n } from "@/lib/i18n";
 import { useWallet } from "@/lib/wallet";
-import { fetchMarketsBatch, fetchPositions, readClient } from "@/lib/chain";
+import { fetchPositions, fetchSeededMarkets, readClient } from "@/lib/chain";
 import { useNow, usePoll } from "@/lib/hooks";
 import MarketCard from "./MarketCard";
 
@@ -22,13 +20,14 @@ export default function MarketsPage() {
   const w = useWallet();
   const now = useNow();
   const [cat, setCat] = useState<(typeof CATS)[number]>("all");
-  const pdas = useMemo(() => SEED_MARKETS.map((s) => new PublicKey(s.pda)), []);
-  const markets = usePoll(() => fetchMarketsBatch(readClient(w.connection), pdas), 20000);
+  const markets = usePoll(() => fetchSeededMarkets(readClient(w.connection)), 20000);
+  const pdas = useMemo(() => (markets.data ?? []).map((m) => m.pda), [markets.data]);
+  const key = pdas.map((p) => p.toBase58()).join(",");
   const owner = w.publicKey?.toBase58();
   const positions = usePoll(
-    w.publicKey && w.client ? () => fetchPositions(w.client!, w.publicKey!, pdas) : null,
+    w.publicKey && w.client && pdas.length ? () => fetchPositions(w.client!, w.publicKey!, pdas) : null,
     30000,
-    [owner],
+    [owner, key],
   );
   const reload = () => {
     markets.reload();
@@ -51,13 +50,20 @@ export default function MarketsPage() {
         ))}
       </div>
       {markets.error && <p className="mb-3 text-xs text-red-300">RPC: {markets.error}</p>}
+      {markets.loading && <p className="text-xs text-white/50">{t("loading")}</p>}
+      {!markets.loading && markets.data && markets.data.length === 0 && (
+        <p className="rounded-2xl bg-white/5 p-4 text-sm text-white/60" data-testid="no-markets">
+          {lang === "id" ? "Pasar contoh belum tersedia di devnet. Coba Room Taruhan." : "Demo markets aren't on devnet yet. Try Bet Rooms."}
+        </p>
+      )}
       <div className="flex flex-col gap-3">
-        {SEED_MARKETS.map((s, i) =>
-          cat === "all" || s.category === cat ? (
+        {markets.data?.map((s, i) =>
+          cat === "all" || s.copy.category === cat ? (
             <MarketCard
-              key={s.pda}
-              seed={s}
-              m={markets.data?.[i] ?? null}
+              key={s.pda.toBase58()}
+              pda={s.pda.toBase58()}
+              copy={s.copy}
+              m={s.account}
               now={now}
               pos={positions.data?.[i]}
               onTraded={reload}

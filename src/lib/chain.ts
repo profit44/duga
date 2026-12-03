@@ -37,3 +37,30 @@ export async function fetchPositions(
   };
   return markets.map((_, i) => ({ yes: amt(2 * i), no: amt(2 * i + 1) }));
 }
+
+import { BUILDER, MARKET_COPY, MARKET_ORDER, type SeedCopy } from "@/data/seed";
+import { decodeName } from "./format";
+
+export interface SeededMarket {
+  pda: PublicKey;
+  account: MarketAccount;
+  name: string;
+  copy: SeedCopy;
+}
+
+/** Duga's seeded markets, discovered on-chain: authority = builder key, name in MARKET_COPY. One RPC call. */
+export async function fetchSeededMarkets(client: PmAmmClient): Promise<SeededMarket[]> {
+  const ns = client.program.account as unknown as {
+    market: { all(f: unknown[]): Promise<{ publicKey: PublicKey; account: MarketAccount }[]> };
+  };
+  const all = await ns.market.all([{ memcmp: { offset: 8, bytes: BUILDER } }]);
+  const byName = new Map<string, SeededMarket>();
+  for (const { publicKey, account } of all) {
+    const name = decodeName(account.name as unknown as number[]);
+    const copy = MARKET_COPY[name];
+    if (!copy) continue;
+    const prev = byName.get(name);
+    if (!prev || account.marketId.toNumber() > prev.account.marketId.toNumber()) byName.set(name, { pda: publicKey, account, name, copy });
+  }
+  return MARKET_ORDER.map((n) => byName.get(n)).filter((x): x is SeededMarket => !!x);
+}

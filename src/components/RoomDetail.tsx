@@ -9,7 +9,8 @@ import { useNow, usePoll } from "@/lib/hooks";
 import { roomPhase, roomTitle, voidOpen as canVoid } from "@/lib/rooms";
 import { errMsg, pct, shortKey, timeLeft, usdc } from "@/lib/format";
 import { explorerAccount } from "@/lib/config";
-import { SEED_ROOMS } from "@/data/seed";
+import { ROOM_COPY } from "@/data/seed";
+import { decodeName } from "@/lib/format";
 import { PHASE_KEY } from "./RoomsPage";
 import TxNote, { type TxState } from "./TxNote";
 
@@ -57,7 +58,7 @@ export default function RoomDetail({ pda }: { pda: string }) {
   const myN = pos ? pos.noAmount.toNumber() : 0;
   const marketResolved = !!mq.data?.resolved;
   const voidOpen = (ph === "resolve" || ph === "late") && canVoid(v, now, marketResolved);
-  const title = SEED_ROOMS.find((s) => s.pda === pda)?.title[lang] ?? roomTitle(v);
+  const title = ROOM_COPY[decodeName(v.name as unknown as number[])]?.title[lang] ?? roomTitle(v);
   const url = typeof window !== "undefined" ? window.location.href : "";
   const shareText =
     lang === "id" ? `Ayo taruhan di Duga (devnet, uang uji coba): "${title}" ${url}` : `Bet with me on Duga (devnet, test money): "${title}" ${url}`;

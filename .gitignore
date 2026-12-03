@@ -47,3 +47,4 @@ devnet-wallet.json
 secrets/
 test-results/
 playwright-report/
+scripts/seed-state*.json

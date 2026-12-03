@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { PublicKey } from "@solana/web3.js";
 import type { SwapDirection } from "@pm-amm/sdk";
-import { SEED_MARKETS } from "@/data/seed";
+import { MARKET_COPY } from "@/data/seed";
 import { useI18n } from "@/lib/i18n";
 import { useWallet } from "@/lib/wallet";
 import { fetchPositions, readClient } from "@/lib/chain";
@@ -25,7 +25,6 @@ export default function MarketDetail({ pda }: { pda: string }) {
       return null;
     }
   }, [pda]);
-  const seed = SEED_MARKETS.find((s) => s.pda === pda);
   const mq = usePoll(market ? () => readClient(w.connection).fetchMarket(market) : null, 15000);
   const owner = w.publicKey?.toBase58();
   const pq = usePoll(
@@ -41,7 +40,9 @@ export default function MarketDetail({ pda }: { pda: string }) {
   if (!market) return <p>Invalid market</p>;
   const m = mq.data;
   const st = m ? marketState(m, now) : null;
-  const title = seed?.title[lang] ?? (m ? decodeName(m.name) : "");
+  const onchainName = m ? decodeName(m.name as unknown as number[]) : "";
+  const seed = MARKET_COPY[onchainName];
+  const title = seed?.title[lang] ?? onchainName;
   const pos = pq.data ?? { yes: 0, no: 0 };
   const dir: SwapDirection = mode === "buy" ? (side === "yes" ? "usdcToYes" : "usdcToNo") : side === "yes" ? "yesToUsdc" : "noToUsdc";
   const raw = Math.floor(Number(amount || 0) * 1e6);

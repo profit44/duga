@@ -9,7 +9,8 @@ import { useNow, usePoll } from "@/lib/hooks";
 import { addMyRoom, fetchDugaRooms, roomPhase, roomTitle, type Phase } from "@/lib/rooms";
 import { ROOM_PREFIX } from "@/lib/config";
 import { errMsg, pct, timeLeft, usdc } from "@/lib/format";
-import { SEED_ROOMS } from "@/data/seed";
+import { ROOM_COPY } from "@/data/seed";
+import { decodeName } from "@/lib/format";
 import TxNote, { type TxState } from "./TxNote";
 
 export const PHASE_KEY: Record<Phase, Key> = {
@@ -75,7 +76,7 @@ export default function RoomsPage() {
     }
   }
 
-  const seededTitle = (pda: string) => SEED_ROOMS.find((s) => s.pda === pda)?.title[lang];
+  const seededTitle = (name: number[]) => ROOM_COPY[decodeName(name)]?.title[lang];
 
   return (
     <div>
@@ -141,7 +142,7 @@ export default function RoomsPage() {
           return (
             <Link key={publicKey.toBase58()} href={`/room/${publicKey.toBase58()}`} className="rounded-3xl bg-white/[0.04] p-4" data-testid="room-card">
               <div className="flex justify-between gap-2">
-                <div className="text-[15px] font-semibold">🎲 {seededTitle(publicKey.toBase58()) ?? roomTitle(v)}</div>
+                <div className="text-[15px] font-semibold">🎲 {seededTitle(v.name as unknown as number[]) ?? roomTitle(v)}</div>
                 <span className="h-fit shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[10px]">{t(PHASE_KEY[ph])}</span>
               </div>
               <div className="mt-2 flex justify-between text-xs text-white/60">

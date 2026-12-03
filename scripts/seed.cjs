@@ -1,7 +1,6 @@
 // Seeds Duga's demo markets on DEVNET from the builder keypair (stored outside the repo).
 const fs = require("fs");
 const { SECRETS, load, clientFor } = require("./common.cjs");
-const OUT = process.env.SEED_OUT || "/workspace/solana-perps-hackathon/duga/src/data/seed.ts";
 const STATE = process.env.SEED_STATE || "/workspace/solana-perps-hackathon/scripts/seed-state.json";
 
 // End: Mon 21 Dec 2026 12:00 WIB = 05:00 UTC (after hackathon judging ends).
@@ -99,9 +98,7 @@ const ROOMS = [
     fs.writeFileSync(STATE, JSON.stringify(state, null, 2));
     console.log("room", rm.key, r.betVaultPda, r.signature);
   }
-  const seedMarkets = MARKETS.map((m) => ({ pda: state.markets[m.key].pda, marketId: state.markets[m.key].marketId, category: m.category, title: m.title, resolution: m.resolution }));
-  const seedRooms = ROOMS.map((r) => ({ pda: state.rooms[r.key].pda, title: r.title }));
-  const src = fs.readFileSync(OUT, "utf8").replace(/export const SEED_MARKETS[\s\S]*$/, "");
-  fs.writeFileSync(OUT, src + `export const SEED_MARKETS: SeedMarket[] = ${JSON.stringify(seedMarkets, null, 2)};\nexport const SEED_ROOMS: SeedRoom[] = ${JSON.stringify(seedRooms, null, 2)};\n`);
-  console.log("wrote", OUT, "balance", (await conn.getBalance(kp.publicKey)) / 1e9);
+  state.done = true;
+  fs.writeFileSync(STATE, JSON.stringify(state, null, 2));
+  console.log("seeded; balance", (await conn.getBalance(kp.publicKey)) / 1e9);
 })().catch((e) => { console.error(e); process.exit(1); });
