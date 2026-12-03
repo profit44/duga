@@ -57,7 +57,7 @@ export default function RoomDetail({ pda }: { pda: string }) {
   const myY = pos ? pos.yesAmount.toNumber() : 0;
   const myN = pos ? pos.noAmount.toNumber() : 0;
   const marketResolved = !!mq.data?.resolved;
-  const voidOpen = (ph === "resolve" || ph === "late") && canVoid(v, now, marketResolved);
+  const voidOpen = ph === "resolve" && canVoid(v, now, marketResolved);
   const title = ROOM_COPY[decodeName(v.name as unknown as number[])]?.title[lang] ?? roomTitle(v);
   const url = typeof window !== "undefined" ? window.location.href : "";
   const shareText =

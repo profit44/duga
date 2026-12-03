@@ -35,6 +35,8 @@ export async function POST(req: Request) {
   if (!conn) return NextResponse.json({ ok: false, error: "not devnet" }, { status: 503 });
   const bal = await conn.getBalance(wallet);
   if (bal >= LOW) return NextResponse.json({ ok: true, sent: 0, note: "balance already sufficient" });
+  if ((await conn.getBalance(sponsor.publicKey)) < DRIP + 10_000)
+    return NextResponse.json({ ok: false, error: "Duga's devnet gas sponsor is out of devnet SOL right now. Try again later." }, { status: 503 });
   recent.push(now);
   hits.set(ip, recent);
   try {

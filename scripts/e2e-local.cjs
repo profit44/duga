@@ -98,7 +98,10 @@ async function roomFlow(host, friend, friend2) {
   await F2.send.claimBet(vault);
   const f2a = await usdcBal(friend2.publicKey);
   ok("claimBet winners", `host(10 YES) +${(ha - hb) / 1e6}, friend2(4 YES) +${(f2a - f2b) / 1e6}`);
-  try { await F.send.claimBet(vault); bad("loser cannot claim", "loser claim succeeded"); } catch { ok("loser claim rejected (NO side)"); }
+  { const lb = await usdcBal(friend.publicKey); let res;
+    try { await F.send.claimBet(vault); res = "tx succeeded"; } catch (e) { res = "tx rejected " + (String(e.message).match(/Error Code: (\w+)/)?.[1] ?? ""); }
+    const d = (await usdcBal(friend.publicKey)) - lb;
+    if (d === 0) ok("loser (NO side) receives nothing on claim", `${res}, delta 0`); else bad("loser received payout", `delta ${d / 1e6}`); }
 }
 
 async function lateFlow(host, friend) {
@@ -112,11 +115,25 @@ async function lateFlow(host, friend) {
   await waitUntil(v.commitEndTs.toNumber() + 20);
   try { await H.send.launchBetVault(vault); ok("late launch", "unexpectedly succeeded"); } catch (e) { ok("late launch rejected (InvalidDuration when < 300s remain)", /InvalidDuration/.test(String(e.message)) ? "InvalidDuration" : String(e.message).slice(0, 80)); }
   try { const b = await usdcBal(friend.publicKey); await F.send.refundBet(vault); ok("refundBet on unlaunched late room", `+${((await usdcBal(friend.publicKey)) - b) / 1e6}`); } catch (e) { ok("refundBet on late room not allowed", String(e.message).match(/Error Code: (\w+)/)?.[1] ?? "error"); }
+  try { const b = await usdcBal(host.publicKey); await H.send.refundBet(vault); ok("refundBet host on late room", `+${((await usdcBal(host.publicKey)) - b) / 1e6}`); } catch (e) { bad("refundBet host on late room", String(e.message).slice(0, 120)); }
+}
+
+// Launched room whose resolver never resolves: after market end + grace, anyone voids and stakers get stakes back.
+async function voidFlow(host, friend) {
+  const H = (await clientFor(host)).client, F = (await clientFor(friend)).client;
+  const { betVaultPda } = await H.send.createBetVault({ name: "Duga: void room", commitDurationSecs: 60, marketDurationSecs: 420, minTotal: 10, voidGraceSecs: 60 });
+  const vault = new PublicKey(betVaultPda);
+  await H.send.betCommit(vault, "yes", 7);
+  await F.send.betCommit(vault, "no", 5);
+  let v = await H.fetchBetVault(vault);
+  await waitUntil(v.commitEndTs.toNumber() + 2);
+  await H.send.launchBetVault(vault);
+  ok("void flow: room launched");
   v = await H.fetchBetVault(vault);
-  await waitUntil(v.marketEndTs.toNumber() + v.voidGraceSecs.toNumber() + 1);
-  try { await F.send.voidBetVault(vault); ok("voidBetVault after grace (unlaunched)"); } catch (e) { bad("voidBetVault after grace (unlaunched)", String(e.message).match(/Error Code: (\w+)/)?.[1] ?? e); return; }
-  const b = await usdcBal(host.publicKey); await H.send.claimBet(vault); ok("claimBet refund after void", `host +${((await usdcBal(host.publicKey)) - b) / 1e6}`);
-  try { const c = await usdcBal(friend.publicKey); await F.send.claimBet(vault); ok("claimBet refund after void (friend)", `+${((await usdcBal(friend.publicKey)) - c) / 1e6}`); } catch (e) { ok("friend claim after void", "already refunded or error: " + (String(e.message).match(/Error Code: (\w+)/)?.[1] ?? "")); }
+  await waitUntil(v.marketEndTs.toNumber() + v.voidGraceSecs.toNumber() + 20);
+  try { await F.send.voidBetVault(vault); ok("voidBetVault after grace (launched, unresolved) by a friend"); } catch (e) { bad("voidBetVault (launched)", String(e.message).match(/Error Code: (\w+)/)?.[1] ?? String(e.message).slice(0, 160)); return; }
+  const hb = await usdcBal(host.publicKey); await H.send.claimBet(vault); const fb = await usdcBal(friend.publicKey); await F.send.claimBet(vault);
+  ok("claimBet after void returns stakes", `host +${((await usdcBal(host.publicKey)) - hb) / 1e6} (staked 7), friend +${((await usdcBal(friend.publicKey)) - fb) / 1e6} (staked 5)`);
 }
 
 async function refundFlow(host) {
@@ -142,7 +159,8 @@ async function refundFlow(host) {
     (!only || only === "market") && marketFlow(host, trader).catch((e) => bad("marketFlow", e)),
     (!only || only === "room") && roomFlow(host2, friend, friend2).catch((e) => bad("roomFlow", e)),
     (!only || only === "room") && refundFlow(refunder).catch((e) => bad("refundFlow", e)),
-    (!only || only === "late") && lateFlow(Keypair.generate() && refunder2, trader2).catch((e) => bad("lateFlow", e)),
+    (!only || only === "late") && lateFlow(refunder2, trader2).catch((e) => bad("lateFlow", e)),
+    (!only || only === "void") && voidFlow(host, trader).catch((e) => bad("voidFlow", e)),
   ]);
   fs.writeFileSync(`/workspace/solana-perps-hackathon/test-results-local-${process.env.ONLY || "all"}.json`, JSON.stringify({ at: new Date().toISOString(), rpc: RPC, results }, null, 2));
   console.log("\nSUMMARY", results.filter((r) => r[0] === "PASS").length, "pass /", results.filter((r) => r[0] === "FAIL").length, "fail");

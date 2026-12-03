@@ -54,6 +54,8 @@ export async function POST(req: Request) {
   const bal = await conn.getBalance(wallet);
   if (bal >= TARGET) return NextResponse.json({ ok: true, sent: 0, note: "balance already sufficient" });
   const lamports = TARGET - bal;
+  if ((await conn.getBalance(sponsor.publicKey)) < lamports + 10_000)
+    return NextResponse.json({ ok: false, error: "Duga's devnet gas sponsor is out of devnet SOL right now. Try again later." }, { status: 503 });
   const tx = new Transaction().add(SystemProgram.transfer({ fromPubkey: sponsor.publicKey, toPubkey: wallet, lamports }));
   try {
     const sig = await sendAndConfirmTransaction(conn, tx, [sponsor], { commitment: "confirmed" });
