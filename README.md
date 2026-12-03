@@ -9,7 +9,7 @@
 > ⚠️ **DEVNET ONLY.** All balances are test tokens (mUSDC, devnet SOL) with **no real value**. Nothing here touches mainnet.
 
 **Live demo (devnet):** https://duga-profit44.vercel.app  
-**Demo video:** [docs/duga-demo.mp4](./docs/duga-demo.mp4) (83 s; recorded headlessly on a local validator running the real pm-AMM program cloned from devnet; see TESTING.md)
+**Demo video:** [docs/duga-demo.mp4](./docs/duga-demo.mp4) (2:39, recorded headlessly with Playwright on the live devnet site)
 **Built for:** Solana Foundation, *Perps and Prediction Markets* hackathon (Dec 1–8, 2026)
 
 ---
@@ -37,12 +37,12 @@ Prediction markets are among the busiest corners of crypto, but most products ar
 
 ## What works (tested; see [TESTING.md](./TESTING.md))
 
-All features below passed end-to-end tests on a **local Solana validator running the real pm-AMM program bytecode cloned from devnet**. On the live **devnet** site, the pages, the burner wallet and mUSDC funding were verified. Seeded markets and the gas sponsor go live once Duga's devnet keys receive devnet SOL (see *Devnet status*).
+All features below passed end-to-end tests on a **local Solana validator running the real pm-AMM program bytecode cloned from devnet**, and the main flows (burner funding, trading, room create → stake → launch → resolve → settle → claim) were also run with Playwright on the **live devnet site**.
 
 | Feature | Status |
 |---|---|
-| Burner wallet auto-created + auto-funded with 1000 mUSDC from the pm-AMM faucet | ✅ (also on live devnet) |
-| Devnet SOL gas drip (`/api/gas`) and room-launch sponsor (`/api/sponsor`) | ⚠️ Deployed. Only the "sponsor empty" path has been tested live; a real transfer hasn't been tested yet because the sponsor key has no devnet SOL |
+| Burner wallet auto-created + auto-funded with 1000 mUSDC from the pm-AMM faucet | ✅ (tested live on devnet) |
+| Devnet SOL gas drip (`/api/gas`) and room-launch sponsor (`/api/sponsor`) | ✅ (tested live on devnet) |
 | Seeded markets with on-chain prices, countdowns and bilingual titles + resolution rules | ✅ |
 | One-tap buy YES/NO (5 mUSDC) from the market card | ✅ |
 | Market detail: buy/sell any amount with exact quotes (2% fee shown) and 1% slippage guard | ✅ |
@@ -101,7 +101,7 @@ Browser (Next.js 15, React 19, Tailwind)              Solana devnet
 
 ## Devnet status
 
-The public devnet airdrop is closed and the pm-AMM faucet's devnet-SOL reserve was empty while this was built. So the devnet builder key (`GMyqmSiSMrZ3cYofW5rnwXjdbBPojUsgVun1Z9FqVSbF`) and sponsor key (`4ygD7d2FuH9o2JyYaaotQHdn5aizhyhPPpWDVT8Dx6To`) need a one-time devnet SOL top-up before the seeded markets appear and burners get gas. Until then, the live site shows its pages and funds burners with mUSDC, but transactions can't pay fees.
+Live and seeded on devnet (3 Dec 2026): six markets and one room, created by the builder key `GMyqmSiSMrZ3cYofW5rnwXjdbBPojUsgVun1Z9FqVSbF`. Addresses are in [TESTING.md](./TESTING.md). The gas sponsor funds burners and room launches from a small devnet-only key; if it runs dry the app shows a clear message, and `scripts/bootstrap.cjs` refills it.
 
 ## Run locally
 

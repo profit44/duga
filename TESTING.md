@@ -6,8 +6,8 @@ Times are WIB (UTC+7), 3 Dec 2026.
 ## Where tests ran, and why
 
 - **Local validator, real program.** `solana-test-validator` (Agave 4.4.2) with the **pm-AMM program (`GV1FMG…N16y`) and Metaplex cloned from devnet**, so the on-chain bytecode is the same as devnet's. The only change is a local mUSDC mint whose authority we hold, which lets the tests mint test dollars.
-  Why local: while building, the public devnet airdrop was closed (HTTP 410) and the pm-AMM faucet's devnet-SOL reserve was empty, so the devnet keys had no SOL for fees.
-- **Live devnet site** (https://duga-profit44.vercel.app): page loads, the burner wallet, mUSDC funding and the API routes' guard paths.
+  Why local first: while building, the public devnet airdrop was closed (HTTP 410) and the pm-AMM faucet's devnet-SOL reserve was empty, so the devnet keys had no SOL. After devnet SOL arrived, the same UI tests were run live (section 3).
+- **Live devnet site** (https://duga-profit44.vercel.app): the full UI flow, see section 3.
 
 ## 1. Protocol flows (script: `scripts/e2e-local.cjs`, SDK calls signed by fresh keypairs)
 
@@ -57,22 +57,33 @@ Real clicks in the production build (`next build && next start`), wired to the l
 
 \*The settle/claim UI run used the build from just before two small changes: void is now restricted to launched rooms, and seeded copy is looked up by on-chain name. The resolve/settle/claim code paths didn't change.
 
-## 3. Live devnet site
+## 3. Live devnet site (https://duga-profit44.vercel.app), run 3 Dec 2026 ~23:05–23:20 WIB
+
+Same Playwright suite (`e2e/ui-live.cjs`, phone viewport) against the deployed app and the real public devnet. Test wallets were the app's own auto-created burners (faucet + gas drip), except the settle test, whose room was created by a script with a devnet-funded key so the market could end in 7 minutes.
 
 | Check | Result |
 |---|---|
 | `/`, `/rooms`, `/how` return 200; devnet banner shown | PASS |
-| New burner wallet auto-created and funded with **1000 mUSDC** by the pm-AMM devnet faucet | PASS |
-| Faucet SOL: `solSkipped: "reserve"` (the faucet is empty), so burners get 0 SOL | observed |
-| `/api/gas` with an empty sponsor key: clear error, no crash | PASS |
-| Seeded markets on devnet | **NOT YET**: waiting for devnet SOL (see README → Devnet status) |
-| Trades on devnet | **NOT YET**: burners have no SOL for fees until the sponsor key is funded |
-| `/api/gas` and `/api/sponsor` actually transferring devnet SOL | **NOT TESTED**: the sponsor key has no devnet SOL |
+| New burner auto-created, funded with **1000 mUSDC** (pm-AMM faucet) **and 0.02 devnet SOL** (`/api/gas`) | PASS |
+| 6 seeded markets on devnet render with on-chain prices (45% 45% 50% 65% 40% 15%) | PASS |
+| One-tap YES 5 mUSDC on a card: price 45% → 47% | PASS |
+| Detail: buy NO 10 with exact quote (≈ 17.92 tokens, fee 0.2); sell 100% YES; position shown; ID→EN toggle; no page errors | PASS (7/7) |
+| Create room via UI → host stakes YES 10 → friend opens the shared link in another browser and stakes NO 5 (pot 15) | PASS |
+| Host launches the room into a pm-AMM market; the host had under 0.045 SOL, so `/api/sponsor` topped up the host first | PASS |
+| Friend trades the launched room market | PASS (5/5) |
+| Resolve YES via UI → settle via UI → winner claims (+11.999999 mUSDC of 12) → loser sees no claim button, phase "Selesai" | PASS (5/5) |
+| `/api/gas` and `/api/sponsor` actually transfer devnet SOL | PASS (used by the runs above) |
+
+Seeded on devnet by the builder key `GMyqmS…VSbF` on 3 Dec 2026 23:00 WIB:
+`Hc569L8ArPmGT18guzgERAZ7yJ1MpkBcNv5jC9GzM2B2` (SOL>$70), `mmKfZnrceqVKUDe5hcxcncfc9HX4kcEcPqacsobLZ6b` (BTC>$55k), `3kB6boN8dWFV6svgFK69EREyUd7aVMqfwMNDmtqJnX2J` (JISDOR), `EifHZ68FH856XAjKdqx4CZHh7Fa5RMsaA2HmqWXNpZhQ` (rain), `6GPt5XY3LbuujJx7cyAet5WkAbYZ2xcgdjWsKBRbrneY` (FIFA), `A6RQcmUbDH7HzjF4zhFCnSUikAvRca3dHFhZvD3VbTcv` (Solana halt), room `BhACCFYib7SakFbxfMCzNgtD9F5fZu9RXLzCFEeGDbDx` (betting open until 8 Dec 20:00 WIB).
+
+Not re-run on live devnet (only on the local validator): the SDK script suites for late-room refunds and void. Raw results: `docs/results/test-results-ui-live-*.json`.
 
 ## Re-running
 
 ```bash
 # local validator with pm-AMM cloned from devnet (see scripts/ for paths)
 DUGA_LOCAL=1 ONLY=market|room|late|void node scripts/e2e-local.cjs
-ONLY=markets|room|settle node scripts/ui-local.cjs      # needs the app built with NEXT_PUBLIC_RPC_URL=http://127.0.0.1:8899 on :3418
+ONLY=markets|room|settle node scripts/ui-local.cjs
+# live devnet: ONLY=markets|room|settle node e2e/ui-live.cjs  (needs a devnet-funded builder key outside the repo)      # needs the app built with NEXT_PUBLIC_RPC_URL=http://127.0.0.1:8899 on :3418
 ```

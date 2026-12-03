@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-03T16:02:58.679Z",
+  "results": [
+    [
+      "PASS",
+      "markets list renders 6 seeded markets with on-chain prices",
+      "45% 45% 50% 65% 40% 15%"
+    ],
+    [
+      "PASS",
+      "one-tap YES 5 mUSDC from the card",
+      "price 45% → 47%"
+    ],
+    [
+      "PASS",
+      "detail: buy NO 10 mUSDC with exact quote",
+      "Kamu dapat ≈ 17.92 token · biaya 2% 0.2 mUSDC"
+    ],
+    [
+      "PASS",
+      "detail: sell 100% YES",
+      "sold 10.656264 YES"
+    ],
+    [
+      "PASS",
+      "position shown",
+      "Posisi kamu 0.00 YA · 17.92 TIDAK"
+    ],
+    [
+      "PASS",
+      "language toggle → EN",
+      "Confirm"
+    ],
+    [
+      "PASS",
+      "no page errors (markets)",
+      ""
+    ]
+  ]
+}

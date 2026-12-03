@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-03T16:12:50.848Z",
+  "results": [
+    [
+      "PASS",
+      "(setup by script) room created, staked YES 8 / NO 4, launched",
+      "2GnoscSfi4DFpSoP3BdCXywagvcLnNXx1oaCybagijsU"
+    ],
+    [
+      "PASS",
+      "host resolves YES via UI",
+      ""
+    ],
+    [
+      "PASS",
+      "settle payouts via UI",
+      ""
+    ],
+    [
+      "PASS",
+      "winner claims via UI",
+      "Klaim bagian kamu (≈ 12 mUSDC) → wallet +11.999999 mUSDC"
+    ],
+    [
+      "PASS",
+      "loser sees no claim button",
+      "claim buttons: 0, phase: Selesai"
+    ]
+  ]
+}

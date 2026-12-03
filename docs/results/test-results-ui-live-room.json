@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-03T16:06:37.251Z",
+  "results": [
+    [
+      "PASS",
+      "create room via UI (2 min betting, 30 min market)",
+      "https://duga-profit44.vercel.app/room/75s8wpVAVGG5rFAuAbe2Sn3dT3UmWbBvnj2yhgyXa8yh"
+    ],
+    [
+      "PASS",
+      "host stakes YES 10 via UI",
+      ""
+    ],
+    [
+      "PASS",
+      "friend opens shared link and stakes NO 5",
+      "pot 15 mUSDC, my stake 0 YA · 5 TIDAK"
+    ],
+    [
+      "PASS",
+      "host launches room into a pm-AMM market via UI (gas via /api/sponsor)",
+      ""
+    ],
+    [
+      "PASS",
+      "friend trades the launched room market via UI",
+      ""
+    ]
+  ]
+}
